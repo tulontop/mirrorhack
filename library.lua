@@ -370,7 +370,78 @@
                     frame.Position = current_position
                 end
             end)
-        end 
+        end
+
+        function library:create_island(cfg)
+            local w = cfg.width or 100
+            local h = cfg.height or 40
+            local title = cfg.title or cfg.name or ""
+
+            local sg = library:create("ScreenGui", {
+                Parent = coregui,
+                Name = "\0",
+                IgnoreGuiInset = true,
+                ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+                ResetOnSpawn = false,
+            })
+
+            local outer = library:create("Frame", {
+                Parent = sg,
+                Size = dim2(0, w, 0, h),
+                Position = dim2(0.5, -w/2, 0.5, -h/2),
+                BackgroundColor3 = themes.preset.outline,
+                BorderSizePixel = 0,
+            })
+
+            local inner = library:create("Frame", {
+                Parent = outer,
+                Size = dim2(1, -2, 1, -2),
+                Position = dim2(0, 1, 0, 1),
+                BackgroundColor3 = themes.preset.background,
+                BorderSizePixel = 0,
+            })
+
+            local title_label = library:create("TextLabel", {
+                Parent = inner,
+                Size = dim2(1, 0, 1, 0),
+                BackgroundTransparency = 1,
+                Text = title,
+                TextColor3 = themes.preset.text,
+                FontFace = fonts["TahomaBold"],
+                TextSize = 14,
+                BorderSizePixel = 0,
+                TextXAlignment = Enum.TextXAlignment.Center,
+                TextYAlignment = Enum.TextYAlignment.Center,
+            })
+
+            if cfg.draggable ~= false then
+                library:draggify(outer)
+            end
+
+            local island = {_frame = outer, _sg = sg}
+
+            function island:set_title(text)
+                title_label.Text = text
+            end
+
+            function island:set_pos(x, y)
+                outer.Position = dim2(0, x, 0, y)
+            end
+
+            function island:set_size(nw, nh)
+                outer.Size = dim2(0, nw, 0, nh)
+            end
+
+            function island:set_visible(v)
+                sg.Enabled = v
+            end
+
+            function island:get_pos()
+                return outer.Position.X.Offset, outer.Position.Y.Offset
+            end
+
+            return island
+        end
 
         function library:convert(str)
             local values = {}
